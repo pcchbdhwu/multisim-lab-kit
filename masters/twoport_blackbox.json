@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "master_id": "twoport_blackbox",
+  "title": "二端口黑箱测试（实验 2.6）",
+  "sheet": [
+    1240,
+    760
+  ],
+  "zones": {
+    "source": {
+      "x": [
+        40,
+        200
+      ],
+      "y": [
+        240,
+        380
+      ],
+      "rule": "激励源最左（接端口1）"
+    },
+    "port1": {
+      "x": [
+        220,
+        460
+      ],
+      "y": [
+        240,
+        380
+      ],
+      "rule": "输入端口网络"
+    },
+    "dut": {
+      "x": [
+        480,
+        720
+      ],
+      "y": [
+        220,
+        400
+      ],
+      "rule": "黑箱/被测网络居中"
+    },
+    "port2": {
+      "x": [
+        740,
+        980
+      ],
+      "y": [
+        240,
+        380
+      ],
+      "rule": "输出端口/负载靠右"
+    },
+    "ground": {
+      "x": [
+        560,
+        700
+      ],
+      "y": [
+        600,
+        700
+      ],
+      "rule": "就近地，统一底边对齐"
+    },
+    "instrument": {
+      "x": [
+        1000,
+        1200
+      ],
+      "y": [
+        40,
+        220
+      ],
+      "rule": "双表/示波器右上独立区"
+    }
+  },
+  "roles": {
+    "V1": {
+      "role": "source",
+      "pos": [
+        60,
+        310
+      ]
+    },
+    "R1": {
+      "role": "port1",
+      "pos": [
+        320,
+        310
+      ]
+    },
+    "R2": {
+      "role": "dut",
+      "pos": [
+        600,
+        310
+      ]
+    },
+    "R3": {
+      "role": "port2",
+      "pos": [
+        820,
+        310
+      ]
+    },
+    "RL": {
+      "role": "port2",
+      "pos": [
+        940,
+        470
+      ]
+    },
+    "XSC1": {
+      "role": "instrument",
+      "pos": [
+        1090,
+        90
+      ]
+    },
+    "XMM1": {
+      "role": "instrument",
+      "pos": [
+        1090,
+        200
+      ]
+    },
+    "0": {
+      "role": "ground",
+      "pos": [
+        940,
+        640
+      ]
+    }
+  },
+  "expectations": {
+    "source_relx_max": 0.6,
+    "ground_rely_min": 0.6,
+    "instrument_relx_min": 0.5,
+    "instrument_rely_max": 0.5,
+    "instrument_gap_min": 60,
+    "max_different_net_crossings": 1,
+    "crossing_baseline_note": "实测冻结值：拓扑固有交叉（并联支路接入点）+ 示波器 A/B 探针回线；上游布线引擎不改，门限按实测放宽"
+  },
+  "notes": [
+    "端口1/端口2 需各自可独立加源，RL 垂直下挂"
+  ]
+}

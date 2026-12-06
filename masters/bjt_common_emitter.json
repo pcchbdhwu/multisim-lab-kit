@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "master_id": "bjt_common_emitter",
+  "title": "共射放大电路（BJT 静态与交流）",
+  "sheet": [
+    1240,
+    760
+  ],
+  "zones": {
+    "source": {
+      "x": [
+        40,
+        200
+      ],
+      "y": [
+        280,
+        420
+      ],
+      "rule": "输入信号最左"
+    },
+    "bias": {
+      "x": [
+        220,
+        520
+      ],
+      "y": [
+        200,
+        420
+      ],
+      "rule": "分压偏置网络"
+    },
+    "active": {
+      "x": [
+        540,
+        780
+      ],
+      "y": [
+        240,
+        420
+      ],
+      "rule": "三极管居中"
+    },
+    "load": {
+      "x": [
+        800,
+        1000
+      ],
+      "y": [
+        200,
+        380
+      ],
+      "rule": "集电极负载靠右"
+    },
+    "rail": {
+      "x": [
+        40,
+        1000
+      ],
+      "y": [
+        60,
+        140
+      ],
+      "rule": "VCC 总线居上"
+    },
+    "ground": {
+      "x": [
+        560,
+        700
+      ],
+      "y": [
+        600,
+        700
+      ],
+      "rule": "就近地，统一底边对齐"
+    },
+    "instrument": {
+      "x": [
+        1010,
+        1200
+      ],
+      "y": [
+        40,
+        220
+      ],
+      "rule": "示波器/万用表右上"
+    }
+  },
+  "roles": {
+    "V1": {
+      "role": "source",
+      "pos": [
+        60,
+        350
+      ]
+    },
+    "C1": {
+      "role": "source",
+      "pos": [
+        220,
+        350
+      ]
+    },
+    "RB1": {
+      "role": "bias",
+      "pos": [
+        380,
+        220
+      ]
+    },
+    "RB2": {
+      "role": "bias",
+      "pos": [
+        380,
+        470
+      ]
+    },
+    "Q1": {
+      "role": "active",
+      "pos": [
+        660,
+        340
+      ]
+    },
+    "RC": {
+      "role": "load",
+      "pos": [
+        880,
+        240
+      ]
+    },
+    "RE": {
+      "role": "active",
+      "pos": [
+        660,
+        520
+      ]
+    },
+    "CE": {
+      "role": "active",
+      "pos": [
+        520,
+        560
+      ]
+    },
+    "C2": {
+      "role": "load",
+      "pos": [
+        900,
+        350
+      ]
+    },
+    "XSC1": {
+      "role": "instrument",
+      "pos": [
+        1100,
+        90
+      ]
+    },
+    "XMM1": {
+      "role": "instrument",
+      "pos": [
+        1100,
+        200
+      ]
+    },
+    "0": {
+      "role": "ground",
+      "pos": [
+        660,
+        640
+      ]
+    }
+  },
+  "expectations": {
+    "source_relx_max": 0.6,
+    "ground_rely_min": 0.6,
+    "instrument_relx_min": 0.5,
+    "instrument_rely_max": 0.5,
+    "instrument_gap_min": 60,
+    "max_different_net_crossings": 3,
+    "crossing_baseline_note": "实测冻结值：拓扑固有交叉（并联支路接入点）+ 示波器 A/B 探针回线；上游布线引擎不改，门限按实测放宽"
+  },
+  "notes": [
+    "VCC 走顶部总线，不得穿越信号区",
+    "RE/CE 在底部，靠近地轨"
+  ]
+}

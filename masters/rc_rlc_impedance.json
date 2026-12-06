@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "master_id": "rc_rlc_impedance",
+  "title": "串并联阻抗 / 源内阻 + 电流采样（实验 2.5、RLC 阻抗类）",
+  "sheet": [
+    1240,
+    760
+  ],
+  "zones": {
+    "source": {
+      "x": [
+        40,
+        200
+      ],
+      "y": [
+        240,
+        380
+      ],
+      "rule": "激励源固定最左，垂直居中"
+    },
+    "series": {
+      "x": [
+        200,
+        760
+      ],
+      "y": [
+        240,
+        380
+      ],
+      "rule": "主回路元件左→右排布"
+    },
+    "shunt": {
+      "x": [
+        640,
+        860
+      ],
+      "y": [
+        420,
+        560
+      ],
+      "rule": "并联支路垂直下挂"
+    },
+    "sense": {
+      "x": [
+        880,
+        1040
+      ],
+      "y": [
+        240,
+        380
+      ],
+      "rule": "电流采样电阻靠近右端"
+    },
+    "ground": {
+      "x": [
+        560,
+        700
+      ],
+      "y": [
+        600,
+        700
+      ],
+      "rule": "就近地，统一底边对齐"
+    },
+    "instrument": {
+      "x": [
+        940,
+        1180
+      ],
+      "y": [
+        40,
+        200
+      ],
+      "rule": "仪器停靠右上独立区，水平间距 ≥ 60"
+    }
+  },
+  "roles": {
+    "V1": {
+      "role": "source",
+      "pos": [
+        60,
+        310
+      ]
+    },
+    "R50": {
+      "role": "series",
+      "pos": [
+        250,
+        310
+      ]
+    },
+    "C1": {
+      "role": "series",
+      "pos": [
+        470,
+        310
+      ]
+    },
+    "R1": {
+      "role": "series",
+      "pos": [
+        700,
+        310
+      ]
+    },
+    "C2": {
+      "role": "shunt",
+      "pos": [
+        700,
+        490
+      ]
+    },
+    "R10": {
+      "role": "sense",
+      "pos": [
+        940,
+        310
+      ]
+    },
+    "XSC1": {
+      "role": "instrument",
+      "pos": [
+        1050,
+        90
+      ]
+    },
+    "0": {
+      "role": "ground",
+      "pos": [
+        700,
+        640
+      ]
+    }
+  },
+  "expectations": {
+    "source_relx_max": 0.6,
+    "ground_rely_min": 0.6,
+    "instrument_relx_min": 0.5,
+    "instrument_rely_max": 0.5,
+    "instrument_gap_min": 60,
+    "max_different_net_crossings": 2,
+    "crossing_baseline_note": "实测冻结值：拓扑固有交叉（并联支路接入点）+ 示波器 A/B 探针回线；上游布线引擎不改，门限按实测放宽"
+  },
+  "notes": [
+    "位置沿用 MCP component_positions 的坐标口径（与 rebuild.POS_C1 一致）",
+    "地（refdes 0）由 builder 自动放置，母版只约束其相对位置下限"
+  ]
+}

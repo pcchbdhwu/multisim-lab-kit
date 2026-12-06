@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "master_id": "first_order_filter",
+  "title": "一阶 RC/RL 频域与时域（实验 2.4 类）",
+  "sheet": [
+    1240,
+    760
+  ],
+  "zones": {
+    "source": {
+      "x": [
+        40,
+        200
+      ],
+      "y": [
+        240,
+        380
+      ],
+      "rule": "激励源最左"
+    },
+    "series": {
+      "x": [
+        220,
+        620
+      ],
+      "y": [
+        240,
+        380
+      ],
+      "rule": "R 串在主路左→右"
+    },
+    "shunt": {
+      "x": [
+        640,
+        820
+      ],
+      "y": [
+        380,
+        560
+      ],
+      "rule": "C 垂直下挂至地"
+    },
+    "ground": {
+      "x": [
+        560,
+        700
+      ],
+      "y": [
+        600,
+        700
+      ],
+      "rule": "就近地，统一底边对齐"
+    },
+    "instrument": {
+      "x": [
+        940,
+        1200
+      ],
+      "y": [
+        40,
+        220
+      ],
+      "rule": "示波器/Bode 右上独立区"
+    }
+  },
+  "roles": {
+    "V1": {
+      "role": "source",
+      "pos": [
+        60,
+        310
+      ]
+    },
+    "R1": {
+      "role": "series",
+      "pos": [
+        360,
+        310
+      ]
+    },
+    "C1": {
+      "role": "series",
+      "pos": [
+        560,
+        310
+      ]
+    },
+    "R2": {
+      "role": "shunt",
+      "pos": [
+        780,
+        470
+      ]
+    },
+    "XSC1": {
+      "role": "instrument",
+      "pos": [
+        1060,
+        90
+      ]
+    },
+    "0": {
+      "role": "ground",
+      "pos": [
+        780,
+        640
+      ]
+    }
+  },
+  "expectations": {
+    "source_relx_max": 0.6,
+    "ground_rely_min": 0.6,
+    "instrument_relx_min": 0.5,
+    "instrument_rely_max": 0.5,
+    "instrument_gap_min": 60,
+    "max_different_net_crossings": 2,
+    "crossing_baseline_note": "实测冻结值：拓扑固有交叉（并联支路接入点）+ 示波器 A/B 探针回线；上游布线引擎不改，门限按实测放宽"
+  },
+  "notes": [
+    "扫频走 .ac（≥200 pts/dec），时域走 .tran；XBP 仅建图不驱动面板"
+  ]
+}

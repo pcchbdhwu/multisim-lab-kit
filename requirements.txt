@@ -1,0 +1,5 @@
+Pillow>=10.0.0
+numpy>=1.26.0
+pywin32>=306; sys_platform == "win32"
+# Install inside your 32-bit Python worker venv when wrapping multisim-mcp:
+# multisim-mcp>=1.3.0
