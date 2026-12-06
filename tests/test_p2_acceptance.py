@@ -17,6 +17,8 @@ from pathlib import Path
 
 KIT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(KIT))
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 import p2_accept as A  # noqa: E402
 import desktop_lease as DL  # noqa: E402
