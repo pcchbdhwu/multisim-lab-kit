@@ -7,8 +7,33 @@ name = "multisim-lab-kit"
 version = "0.1.0"
 description = "Virtual oscilloscope vision verification, 93-to-3 non-deadlocking MCP discovery shell, fail-closed Win32 focus lease guard, and precision EE lab automation for NI Multisim."
 readme = "README.md"
-license = { file = "LICENSE" }
+license = { text = "MIT" }
 requires-python = ">=3.10"
+keywords = [
+    "mcp",
+    "model-context-protocol",
+    "multisim",
+    "ni-multisim",
+    "spice",
+    "oscilloscope",
+    "lissajous",
+    "eda",
+    "circuit-simulation",
+    "ai-agent",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Win32 (MS Windows)",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Electronic Design Automation (EDA)",
+]
 dependencies = [
     "Pillow>=10.0.0",
     "numpy>=1.26.0",
@@ -16,5 +41,49 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-mcp = ["multisim-mcp>=1.3.0"]
+mcp = ["multisim-mcp>=1.3.0; sys_platform == 'win32'"]
 dev = ["pytest>=8.0.0"]
+
+[project.urls]
+Homepage = "https://github.com/pcchbdhwu/multisim-lab-kit"
+Repository = "https://github.com/pcchbdhwu/multisim-lab-kit"
+Issues = "https://github.com/pcchbdhwu/multisim-lab-kit/issues"
+Documentation = "https://raw.githubusercontent.com/pcchbdhwu/multisim-lab-kit/main/llms-full.txt"
+
+[project.scripts]
+multisim-lab-mcp = "multisim_serve_experiment:main"
+osc-analyze = "osc_analyze:main"
+multisim-probe = "instrument_probe:main"
+multisim-manifest-140 = "make_manifest_140:main"
+multisim-master-check = "masters:main"
+
+[tool.setuptools]
+py-modules = [
+    "calibrate",
+    "circuit_lab_knowledge",
+    "com_open",
+    "desktop_lease",
+    "extract_instrument",
+    "focus_input",
+    "footprints",
+    "instrument_configure",
+    "instrument_probe",
+    "instrument_set",
+    "instruments",
+    "layout_gate",
+    "make_manifest_140",
+    "masters",
+    "multisim_serve_experiment",
+    "osc_analyze",
+    "p2_accept",
+    "p2_probe",
+    "p2_regression",
+    "p2_resume",
+    "render_readme",
+    "scope_plan",
+    "win32_window_helper",
+]
+packages = ["multisim_lab_kit_data"]
+
+[tool.setuptools.package-data]
+multisim_lab_kit_data = ["masters/*.json"]

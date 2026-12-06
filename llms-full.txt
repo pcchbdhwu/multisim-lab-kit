@@ -1,0 +1,42 @@
+# multisim-lab-kit — Complete Single-File LLM Reference (`llms-full.txt`)
+
+Repository: https://github.com/pcchbdhwu/multisim-lab-kit
+License: MIT (Companion to `yxy050208/multisim-mcp`, MIT)
+MCP Registry ID: `io.github.pcchbdhwu/multisim-lab-kit`
+
+## 1. Architecture & Bitness Invariant
+- Live NI Multisim COM (`MSInterface.dll`) is **32-bit in-process COM on Windows**. Always create the live worker venv with 32-bit Python (`py -3.12-32 -m venv .venv32`).
+- Offline waveform analysis (`osc-analyze` / `osc_analyze.py`), `1-2-5` oscilloscope scale planning (`circuit_lab_knowledge.py`), reference layout validation (`masters.py`, `layout_gate.py`), and standalone MCP schema discovery (`multisim-lab-mcp` when `multisim_mcp` is absent) run on **any 32-bit or 64-bit Python 3.10+ across Windows, Linux, and macOS**.
+
+## 2. Installed CLI Entrypoints (`[project.scripts]`)
+1. `multisim-lab-mcp` (`multisim_serve_experiment:main`)
+   - Starts the stdio MCP server in 3-tool discovery mode (`MULTISIM_MCP_DISCOVERY=search`, default) or flat mode (`MULTISIM_MCP_DISCOVERY=full`).
+   - Uses `com_serialized=False` + dedicated `ms-call-bridge` thread so inner async COM tools never deadlock the single-thread COM worker.
+2. `osc-analyze --csv <path> --col-time 0 --col-a 1 [--col-b 2]` (`osc_analyze:main`)
+   - Skips initial transient half, computes `Vpp`, `Vmax`, `Vmin`, `Vdc`, `rms_ac`, `freq_hz`, `period_s`, and sub-sample zero-crossing `phase_deg` (`waveform_metrics.v1` JSON on stdout).
+3. `multisim-probe --pid <multisim_pid> --shot <out.png> --json <out.json>` (`instrument_probe:main`)
+   - Read-only Win32 `#32770` virtual oscilloscope (`XSC*`) inspection (zero mouse/keyboard injection). Locates dark plot region adaptively and clusters waveform row bands color-agnostically (handling restored panels where both CH A and CH B render red). Verifies trace vertical span is within `30%..85%` and unclipped.
+4. `multisim-manifest-140 [--src path/to/components-14.3.json] [--dst out_dir]` (`make_manifest_140:main`)
+   - Generates `components-14.0.json` compatibility manifest for licensed NI Multisim 14.0 installations.
+5. `multisim-master-check [--master rc_rlc_impedance] [--json out.json]` (`masters:main`)
+   - Validates schematic component placement zones (`source` left, `instrument` top-right, `series` middle) against bundled `multisim_lab_kit_data/masters/*.json` (`bjt_common_emitter`, `first_order_filter`, `opamp_basic_comparator`, `rc_rlc_impedance`, `twoport_blackbox`).
+6. `python p2_probe.py --project <file.ms14> --out <receipt.json> --shots <dir> [--mode separated|common_zero]`
+   - Single-point lease-guarded oscilloscope auto-configuration, `Single` trigger capture, exact control readback, and SHA-256 evidence receipt generation.
+
+## 3. MCP Tools Exposed in Discovery Mode
+1. `ms_search_tools(query: str = "", limit: int = 15) -> JSON string`
+   - Empty `query` returns `internal_tool_count`, `exposed_tool_count` (`3`), `core_tools`, and `categories` (`knowledge`, `runtime`, `simulation`, `schematic`, `experiment`, `layout`).
+2. `ms_describe_tool(tool_name: str) -> JSON string`
+   - Returns `{ "name", "description", "inputSchema", "async" }`, or `{ "status": "UNKNOWN_TOOL", "suggestions": [...] }` via fuzzy matching without throwing a stack trace.
+3. `ms_call_tool(tool_name: str, arguments: dict = {}) -> JSON string`
+   - Validates `arguments` against `inspect.signature` (`INVALID_ARGUMENTS` on unknown keys) and executes the tool in-process.
+   - Built-in advisor tool: `circuit_lab_guidance(query: str, frequency_hz?: float, channel_a_vpp?: float, channel_b_vpp?: float, layout_summary?: {"different_net_crossings": int, "component_count": int})`.
+
+## 4. Environment Variables & Exit Codes
+- `MULTISIM_MCP_DISCOVERY`: `"search"` (default, 3 tools) or `"full"` (all tools flat).
+- `MULTISIM_LAB_SYLLABUS_JSON`: Optional path to custom JSON lesson array `[{"id", "title", "pages", "keywords", "guidance"}]`.
+- `MULTISIM_DESKTOP_AUTHORIZED`: Must be `"1"` to permit any Win32 focus/input lease.
+- `MULTISIM_STANDALONE_UNLOCKED`: Set `"1"` on standalone workstations to check native Windows `SHQueryUserNotificationState` (`QUNS_RUNNING_D3D_FULL_SCREEN == 3`) instead of an external lock server.
+- `MULTISIM_LOCK_URL`: Optional HTTP lock endpoint (`GET <url>/api/v25/cua/` -> `{"locked": false}`, fail-closed on timeout/423).
+- `MULTISIM_EXE`: Optional explicit path to `multisim.exe` (auto-detects `14.3` down to `14.0` under `%ProgramFiles(x86)%\National Instruments\`).
+- Process Exit Codes: `0` = success; `1` = validation/simulation error; `3` = `HANDOFF_NEEDED` (lease paused on human input, focus loss, or game lock).

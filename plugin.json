@@ -1,0 +1,29 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "multisim-lab-kit",
+  "displayName": "Multisim Lab Kit",
+  "version": "0.1.0",
+  "description": "NI Multisim 14.0-14.3 EE lab automation: 93-to-3 non-deadlocking MCP discovery shell, #32770 virtual oscilloscope vision verification, and fail-closed Win32 focus lease.",
+  "author": {
+    "name": "pcchbdhwu",
+    "url": "https://github.com/pcchbdhwu"
+  },
+  "homepage": "https://github.com/pcchbdhwu/multisim-lab-kit",
+  "repository": "https://github.com/pcchbdhwu/multisim-lab-kit",
+  "license": "MIT",
+  "logo": "assets/logo.svg",
+  "keywords": [
+    "multisim",
+    "spice",
+    "oscilloscope",
+    "lissajous",
+    "eda",
+    "mcp",
+    "electronics"
+  ],
+  "suggestedPrompts": [
+    "Plan 1-2-5 oscilloscope scales for a 2 kHz RC driving-point impedance lab",
+    "Search Multisim SPICE simulation tools via ms_search_tools",
+    "Analyze dual-channel Vpp, RMS, and signed phase from a SPICE CSV trace"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "multisim-lab-kit",
+  "owner": {
+    "name": "pcchbdhwu"
+  },
+  "plugins": [
+    {
+      "name": "multisim-lab-kit",
+      "description": "NI Multisim 14.0-14.3 oscilloscope vision verification, 93-to-3 MCP discovery shell, and EE circuit lab automation skill.",
+      "source": "./",
+      "skills": ["./skills/multisim-oscilloscope-lab"]
+    }
+  ]
+}

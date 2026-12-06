@@ -1,0 +1,25 @@
+# multisim-lab-kit
+
+> Deterministic Python 3.10+ MCP discovery wrapper, #32770 virtual oscilloscope vision verifier, and fail-closed Win32 focus lease toolkit for NI Multisim 14.0-14.3 (0.024% impedance accuracy, 96% MCP schema token reduction).
+
+Base URL: https://raw.githubusercontent.com/pcchbdhwu/multisim-lab-kit/main/
+
+### Quickstart & Constraints
+- Install CLI & MCP wrapper (32-bit Windows Python required for live NI Multisim `MSInterface.dll` COM; any Python 3.10+ for offline CSV/planner/schema discovery):
+  `pip install "multisim-lab-kit[mcp] @ git+https://github.com/pcchbdhwu/multisim-lab-kit.git"`
+- Install Agent Skill: `npx skills add pcchbdhwu/multisim-lab-kit`
+- Zero-install CLI run: `uvx --from git+https://github.com/pcchbdhwu/multisim-lab-kit.git osc-analyze --help`
+- MCP 3-step protocol: `ms_search_tools` -> `ms_describe_tool` -> `ms_call_tool` (exposes 3 schemas instead of ~93; set `MULTISIM_MCP_DISCOVERY=full` to flatten).
+- Safety & Exit Codes: Read-only probes inject zero input. Active GUI knob setup requires `MULTISIM_DESKTOP_AUTHORIZED=1` + `MULTISIM_STANDALONE_UNLOCKED=1` (or `MULTISIM_LOCK_URL`). Exit codes: `0` (ok), `1` (validation/gate failure), `3` (`HANDOFF_NEEDED` / user cursor moved or D3D fullscreen active).
+- Non-goals: Does NOT redistribute NI Multisim proprietary binaries/XMLs; does NOT perform PCB routing/Gerber DRC.
+
+## Core Documentation
+- [Full Single-File Reference](llms-full.txt): Complete CLI arguments, MCP JSON schemas, environment variables, exit codes, and Python API signatures in one file.
+- [README & Symptom Mapping](README.md): Error-to-command lookup table, benchmarks, and MCP client configuration.
+- [Agent Operating Contract](rules/multisim-agent-rules.md): Mandatory bitness, discovery, and lease guardrails for AI coding agents.
+- [Agent Skill Definition](skills/multisim-oscilloscope-lab/SKILL.md): Installable procedural workflow for NI Multisim circuit experiments.
+
+## Schemas, Examples & Verification
+- [MCP Registry Manifest](server.json): Official MCP Registry server metadata (`io.github.pcchbdhwu/multisim-lab-kit`).
+- [Driving-Point Impedance Verification](examples/driving_point_impedance_sample.md): 8-point dual-trace vs Lissajous benchmark (max |Z| error 0.024%, phase error 0.012 deg).
+- [Offline Acceptance Suite](tests/test_p2_acceptance.py): 33 deterministic validation and fail-closed Win32 lease tests.

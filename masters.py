@@ -15,11 +15,15 @@ import json
 from pathlib import Path
 from typing import Iterable
 
-MASTER_DIR = Path(__file__).parent / "masters"
+_PKG_MASTER_DIR = Path(__file__).parent / "multisim_lab_kit_data" / "masters"
+MASTER_DIR = _PKG_MASTER_DIR if _PKG_MASTER_DIR.is_dir() else (Path(__file__).parent / "masters")
 
 
 def list_masters() -> list[str]:
-    return sorted(p.stem for p in MASTER_DIR.glob("*.json"))
+    return sorted(
+        p.stem for p in MASTER_DIR.glob("*.json")
+        if not p.name.endswith(".gate.json")
+    )
 
 
 def load_master(master_id: str) -> dict:

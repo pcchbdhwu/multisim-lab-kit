@@ -1,0 +1,13 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Multisim Lab Kit",
+  "description": "Python MCP 3-tool discovery wrapper, virtual oscilloscope waveform vision verifier, and Win32 focus lease guard for NI Multisim 14.0-14.3 circuit simulation.",
+  "folders": ["examples", "skills"],
+  "excludeFolders": ["i18n", "tests", "multisim_lab_kit_data", "assets", ".github", ".claude-plugin"],
+  "excludeFiles": ["LICENSE", "THIRD_PARTY_NOTICES.md"],
+  "rules": [
+    "Run live NI Multisim COM simulation inside a 32-bit Windows Python virtual environment",
+    "Follow the 3-step MCP sequence: ms_search_tools then ms_describe_tool then ms_call_tool",
+    "Check CLI process exit code (0=ok, 1=validation error, 3=focus lease paused)"
+  ]
+}

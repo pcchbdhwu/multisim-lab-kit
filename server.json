@@ -1,0 +1,31 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.pcchbdhwu/multisim-lab-kit",
+  "title": "Multisim Lab Kit",
+  "description": "93-to-3 MCP discovery shell, oscilloscope vision gate, and Win32 focus lease for NI Multisim.",
+  "repository": {
+    "url": "https://github.com/pcchbdhwu/multisim-lab-kit",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "websiteUrl": "https://github.com/pcchbdhwu/multisim-lab-kit",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "multisim-lab-kit",
+      "version": "0.1.0",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "MULTISIM_MCP_DISCOVERY",
+          "description": "Tool exposure mode: search (default 3 tools) or full (all tools flat).",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}

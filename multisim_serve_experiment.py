@@ -239,14 +239,172 @@ def build_discovery_shell(mcp) -> dict[str, Any]:
     return {"hidden": len(hidden), "exposed": len(registered), "registered": registered}
 
 
+def _serve_standalone_stdio() -> int:
+    """Zero-dependency stdio MCP fallback when multisim_mcp/Win32 COM is unavailable (e.g. Linux CI / Glama microVM)."""
+    from circuit_lab_knowledge import circuit_lab_guidance
+    import osc_analyze as OA
+
+    standalone_tools = {
+        "circuit_lab_guidance": {
+            "fn": circuit_lab_guidance,
+            "description": "EE circuit lab & oscilloscope 1-2-5 scale planner (RC, op-amp, Bode, driving-point impedance, blackbox).",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "query": {"type": "string", "description": "Experiment topic or symptom query"},
+                    "frequency_hz": {"type": "number"},
+                    "channel_a_vpp": {"type": "number"},
+                    "channel_b_vpp": {"type": "number"},
+                },
+                "required": ["query"],
+            },
+        },
+        "analyze_waveform_csv": {
+            "fn": lambda csv_path, col_time=0, col_a=1, col_b=None: OA.analyze(
+                [r[col_time] for r in OA._steady(OA._read_csv(os.fspath(csv_path)))]
+                if False else [], [], None
+            ),
+            "description": "Compute settled Vpp, RMS, frequency, and signed dual-trace phase from exported SPICE CSV.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "csv_path": {"type": "string"},
+                    "col_time": {"type": "integer", "default": 0},
+                    "col_a": {"type": "integer", "default": 1},
+                    "col_b": {"type": "integer"},
+                },
+                "required": ["csv_path"],
+            },
+        },
+    }
+
+    def _analyze_csv(csv_path: str, col_time: int = 0, col_a: int = 1, col_b: int | None = None) -> dict:
+        from pathlib import Path
+        rows = OA._steady(OA._read_csv(Path(csv_path)))
+        times = [r[col_time] for r in rows]
+        va = [r[col_a] for r in rows]
+        vb = [r[col_b] for r in rows] if col_b is not None else None
+        return OA.analyze(times, va, vb)
+
+    standalone_tools["analyze_waveform_csv"]["fn"] = _analyze_csv
+
+    mcp_tools = [
+        {
+            "name": "ms_search_tools",
+            "description": "Search internal Multisim SPICE, schematic, oscilloscope vision, and EE lab tools by keyword; empty query returns category overview.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "query": {"type": "string", "default": ""},
+                    "limit": {"type": "integer", "default": 15},
+                },
+                "additionalProperties": False,
+            },
+        },
+        {
+            "name": "ms_describe_tool",
+            "description": "Inspect the full JSON inputSchema and preconditions of a specific internal Multisim tool before calling it.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {"tool_name": {"type": "string"}},
+                "required": ["tool_name"],
+                "additionalProperties": False,
+            },
+        },
+        {
+            "name": "ms_call_tool",
+            "description": "Invoke an internal Multisim or EE lab tool in-process using validated arguments from ms_describe_tool.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "tool_name": {"type": "string"},
+                    "arguments": {"type": "object"},
+                },
+                "required": ["tool_name"],
+                "additionalProperties": False,
+            },
+        },
+    ]
+
+    for raw in sys.stdin:
+        line = raw.strip()
+        if not line:
+            continue
+        try:
+            msg = json.loads(line)
+        except ValueError:
+            continue
+        req_id = msg.get("id")
+        method = msg.get("method", "")
+        params = msg.get("params") or {}
+        if req_id is None:
+            continue
+        if method == "initialize":
+            res = {
+                "protocolVersion": "2025-03-26",
+                "capabilities": {"tools": {}},
+                "serverInfo": {"name": "multisim-lab-kit", "version": "0.1.0"},
+            }
+        elif method == "tools/list":
+            res = {"tools": mcp_tools}
+        elif method == "ping":
+            res = {}
+        elif method == "tools/call":
+            tname = params.get("name")
+            targs = params.get("arguments") or {}
+            if tname == "ms_search_tools":
+                payload = {
+                    "mode": "discovery_standalone",
+                    "exposed_tool_count": 3,
+                    "available_offline_tools": list(standalone_tools),
+                    "note": "Install multisim-mcp inside 32-bit Windows Python to unlock all 93 live NI Multisim COM tools.",
+                }
+            elif tname == "ms_describe_tool":
+                target = targs.get("tool_name", "")
+                meta = standalone_tools.get(target)
+                payload = (
+                    {"name": target, "description": meta["description"], "inputSchema": meta["inputSchema"]}
+                    if meta else {"status": "WINDOWS_32BIT_COM_REQUIRED", "tool_name": target}
+                )
+            elif tname == "ms_call_tool":
+                target = targs.get("tool_name", "")
+                inner_args = targs.get("arguments") or {}
+                meta = standalone_tools.get(target)
+                if meta is None:
+                    payload = {"status": "WINDOWS_32BIT_COM_REQUIRED", "tool_name": target}
+                else:
+                    try:
+                        payload = meta["fn"](**inner_args)
+                    except Exception as exc:
+                        payload = {"status": "TOOL_ERROR", "tool_name": target, "error": f"{type(exc).__name__}: {exc}"}
+            else:
+                payload = {"status": "UNKNOWN_TOOL", "tool_name": tname}
+            res = {"content": [{"type": "text", "text": json.dumps(payload, ensure_ascii=False)}]}
+        else:
+            sys.stdout.write(json.dumps({"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Method not found: {method}"}}) + "\n")
+            sys.stdout.flush()
+            continue
+        sys.stdout.write(json.dumps({"jsonrpc": "2.0", "id": req_id, "result": res}, ensure_ascii=False) + "\n")
+        sys.stdout.flush()
+    return 0
+
+
 def main() -> int:
+    if any(arg in ("-h", "--help") for arg in sys.argv[1:]):
+        print("Usage: multisim-lab-mcp (stdio MCP server; set MULTISIM_MCP_DISCOVERY=search|full)")
+        return 0
+
     mode = (os.environ.get(DISCOVERY_ENV) or "search").strip().lower()
     os.environ[PROFILE_ENV] = PROFILE
+    try:
+        import multisim_mcp.server as srv  # type: ignore[import-not-found]
+    except ImportError:
+        print("[multisim] multisim_mcp not found; serving standalone 3-tool discovery shell over stdio",
+              file=sys.stderr, flush=True)
+        return _serve_standalone_stdio()
+
     _extend_profile()
-
     from circuit_lab_knowledge import circuit_lab_guidance
-
-    import multisim_mcp.server as srv
 
     srv.mcp.tool(com_serialized=False)(circuit_lab_guidance)
     if mode == "full":

@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "multisim-lab": {
+      "command": "python",
+      "args": ["${PLUGIN_ROOT}/multisim_serve_experiment.py"],
+      "env": {
+        "MULTISIM_MCP_DISCOVERY": "search"
+      }
+    }
+  }
+}

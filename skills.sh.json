@@ -1,0 +1,10 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "groupings": [
+    {
+      "title": "NI Multisim & Analog EE Lab Automation",
+      "description": "3-tool MCP discovery shell, #32770 virtual oscilloscope vision verification, Lissajous phase analysis, and fail-closed Win32 focus lease.",
+      "skills": ["multisim-oscilloscope-lab"]
+    }
+  ]
+}

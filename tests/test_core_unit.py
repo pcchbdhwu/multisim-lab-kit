@@ -118,6 +118,36 @@ class CoreUnitTests(unittest.TestCase):
             sys.modules.pop("multisim_mcp.tool_profiles", None)
             sys.modules.pop("multisim_mcp", None)
 
+    def test_bundled_masters_and_standalone_stdio_rpc(self):
+        import subprocess
+        import masters as M
+
+        ids = M.list_masters()
+        self.assertIn("rc_rlc_impedance", ids)
+        chk = M.check_master(M.load_master("rc_rlc_impedance"))
+        self.assertEqual(chk["status"], "pass")
+
+        # Verify standalone MCP stdio handshake works even without multisim_mcp
+        reqs = "\n".join([
+            json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-03-26"}}),
+            json.dumps({"jsonrpc": "2.0", "id": 2, "method": "tools/list"}),
+            json.dumps({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "ms_call_tool", "arguments": {"tool_name": "circuit_lab_guidance", "arguments": {"query": "2.5 impedance", "frequency_hz": 2000}}}}),
+        ]) + "\n"
+        proc = subprocess.run(
+            [sys.executable, str(KIT / "multisim_serve_experiment.py")],
+            input=reqs,
+            capture_output=True,
+            text=True,
+            timeout=15,
+            check=True,
+        )
+        lines = [json.loads(ln) for ln in proc.stdout.splitlines() if ln.strip()]
+        self.assertEqual(len(lines), 3)
+        self.assertEqual(lines[0]["result"]["serverInfo"]["name"], "multisim-lab-kit")
+        self.assertEqual(len(lines[1]["result"]["tools"]), 3)
+        body = json.loads(lines[2]["result"]["content"][0]["text"])
+        self.assertEqual(body["scope"]["time_s_per_div"], 0.0001)
+
 
 if __name__ == "__main__":
     unittest.main()
