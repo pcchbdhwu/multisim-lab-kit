@@ -241,6 +241,10 @@ def build_discovery_shell(mcp) -> dict[str, Any]:
 
 def _serve_standalone_stdio() -> int:
     """Zero-dependency stdio MCP fallback when multisim_mcp/Win32 COM is unavailable (e.g. Linux CI / Glama microVM)."""
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
     from circuit_lab_knowledge import circuit_lab_guidance
     import osc_analyze as OA
 
